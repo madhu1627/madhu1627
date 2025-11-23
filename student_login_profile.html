@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Login & Profile</title>
+  <style>
+    :root{--bg:#f4f7fb;--card:#ffffff;--accent:#4f46e5;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%); color:#0f172a}
+    .container{max-width:980px;margin:36px auto;padding:20px}
+    .card{background:var(--card);border-radius:14px;padding:28px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+
+    .split{display:grid;grid-template-columns:1fr 420px;gap:24px}
+    @media (max-width:880px){.split{grid-template-columns:1fr}}
+
+    h1{margin:0 0 6px;font-size:22px}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+
+    /* Login form */
+    form{display:flex;flex-direction:column;gap:12px}
+    label{font-size:13px;color:var(--muted)}
+    input[type=text],input[type=password],input[type=file],select{padding:10px 12px;border-radius:8px;border:1px solid #e6e9ee;font-size:14px}
+    button{background:var(--accent);color:white;border:none;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    button.secondary{background:transparent;color:var(--accent);border:1px solid rgba(79,70,229,0.12)}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* Profile */
+    .profile{display:none}
+    .profile.active{display:block}
+    .avatar{width:110px;height:110px;border-radius:14px;background:linear-gradient(135deg,#eef2ff,#fdf2f8);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);font-size:36px}
+    .row{display:flex;gap:18px;align-items:center}
+    .info{padding:10px 0}
+
+    /* small helpers */
+    .error{color:#b91c1c;font-size:13px}
+    .success{color:#065f46;font-size:13px}
+    .actions{display:flex;gap:12px;align-items:center}
+
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card split">
+      <div>
+        <h1>Student Portal</h1>
+        <p class="lead">Sign in to view your student profile, courses and contact details. This example uses a simple client-side login for demo purposes only.</p>
+
+        <!-- LOGIN CARD -->
+        <div id="loginCard">
+          <form id="loginForm" autocomplete="off">
+            <div>
+              <label for="username">Username</label>
+              <input id="username" type="text" placeholder="e.g. rajan123" required />
+            </div>
+            <div>
+              <label for="password">Password</label>
+              <input id="password" type="password" placeholder="your password" required />
+            </div>
+            <div class="actions">
+              <button type="submit">Sign in</button>
+              <button type="button" class="secondary" id="demoFill">Use demo creds</button>
+            </div>
+            <div id="loginMessage" class="muted" style="margin-top:6px"></div>
+          </form>
+
+          <hr style="margin:18px 0;border:none;border-top:1px solid #eef2ff" />
+          <div class="muted">Don't have an account? This demo lets you create a local profile below.</div>
+
+          <!-- Quick create profile (client-side) -->
+          <form id="createForm" style="margin-top:12px">
+            <label for="fullName">Full name</label>
+            <input id="fullName" type="text" placeholder="Your full name" />
+            <label for="course">Course</label>
+            <select id="course">
+              <option value="BSc Computer Science">BSc Computer Science</option>
+              <option value="BCom">BCom</option>
+              <option value="BA English">BA English</option>
+              <option value="BTech">BTech</option>
+            </select>
+            <label for="avatarFile">Profile picture (optional)</label>
+            <input id="avatarFile" type="file" accept="image/*" />
+            <div class="actions" style="margin-top:6px">
+              <button type="button" id="createBtn">Create local profile</button>
+            </div>
+            <div id="createMessage" class="muted" style="margin-top:6px"></div>
+          </form>
+        </div>
+
+        <!-- PROFILE CARD -->
+        <div id="profileCard" class="profile">
+          <div class="row">
+            <div id="avatarHolder" class="avatar">SG</div>
+            <div>
+              <div style="display:flex;gap:12px;align-items:center">
+                <h2 id="displayName" style="margin:0;font-size:18px">Student Name</h2>
+                <div class="muted" id="displayCourse">Course</div>
+              </div>
+              <div class="info">
+                <div class="muted" id="displayEmail">Email: -</div>
+                <div class="muted" id="displayId">Student ID: -</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <h3 style="margin:0 0 8px 0;font-size:15px">About</h3>
+            <p id="displayAbout" class="muted">No bio provided.</p>
+          </div>
+
+          <div style="margin-top:14px;display:flex;gap:12px">
+            <button id="editBtn" class="secondary">Edit profile</button>
+            <button id="logoutBtn">Sign out</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right column: helper / tips -->
+      <aside>
+        <div style="text-align:center">
+          <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='150'><rect rx='12' width='100%' height='100%' fill='%23eef2ff'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%234f46e5' font-size='20'>Student Profile Demo</text></svg>" alt="illustration" style="width:100%;border-radius:10px;display:block;margin-bottom:14px"/>
+          <div class="muted">Tips:</div>
+          <ul style="margin:10px 0 0 18px;color:var(--muted)">
+            <li>Use the demo button to auto-fill credentials.</li>
+            <li>Create a local profile to preview the profile view.</li>
+            <li>This is purely client-side—no data leaves your browser.</li>
+          </ul>
+        </div>
+
+        <footer>Made for demonstration • Edit as needed</footer>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Simple client-side demo authentication and profile storage
+    const demoCreds = { username: 'student', password: 'password' };
+
+    const loginForm = document.getElementById('loginForm');
+    const loginMessage = document.getElementById('loginMessage');
+    const demoFill = document.getElementById('demoFill');
+
+    const createForm = document.getElementById('createForm');
+    const createBtn = document.getElementById('createBtn');
+    const createMessage = document.getElementById('createMessage');
+
+    const profileCard = document.getElementById('profileCard');
+    const loginCard = document.getElementById('loginCard');
+
+    const avatarHolder = document.getElementById('avatarHolder');
+    const displayName = document.getElementById('displayName');
+    const displayCourse = document.getElementById('displayCourse');
+    const displayEmail = document.getElementById('displayEmail');
+    const displayId = document.getElementById('displayId');
+    const displayAbout = document.getElementById('displayAbout');
+
+    const logoutBtn = document.getElementById('logoutBtn');
+    const editBtn = document.getElementById('editBtn');
+
+    // Utilities
+    function showProfile(profile){
+      loginCard.style.display = 'none';
+      profileCard.classList.add('active');
+      avatarHolder.innerHTML = '';
+      if(profile.photo){
+        const img = document.createElement('img');
+        img.src = profile.photo;
+        img.style.width = '100%'; img.style.height='100%'; img.style.objectFit='cover'; img.style.borderRadius='12px';
+        avatarHolder.appendChild(img);
+      } else {
+        // initials
+        const initials = profile.name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase();
+        avatarHolder.textContent = initials;
+      }
+      displayName.textContent = profile.name;
+      displayCourse.textContent = profile.course;
+      displayEmail.textContent = profile.email || 'Email: -';
+      displayId.textContent = profile.id ? ('Student ID: ' + profile.id) : 'Student ID: -';
+      displayAbout.textContent = profile.bio || 'No bio provided.';
+    }
+
+    function hideProfile(){
+      profileCard.classList.remove('active');
+      loginCard.style.display = 'block';
+    }
+
+    // Fill demo creds
+    demoFill.addEventListener('click', ()=>{
+      document.getElementById('username').value = demoCreds.username;
+      document.getElementById('password').value = demoCreds.password;
+      loginMessage.textContent = 'Demo credentials filled. Click Sign in.';
+    });
+
+    loginForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+
+      // Simple check: either demo creds or a local profile username
+      if(u === demoCreds.username && p === demoCreds.password){
+        // show a demo profile
+        const demoProfile = {
+          name: 'Demo Student',
+          course: 'BSc Computer Science',
+          email: 'demo@student.edu',
+          id: 'DS-2025-001',
+          bio: 'This is a demo student account.'
+        };
+        showProfile(demoProfile);
+        loginMessage.textContent = '';
+      } else {
+        // check local storage for created profile
+        const stored = localStorage.getItem('studentProfile');
+        if(stored){
+          const profile = JSON.parse(stored);
+          if(u === (profile.username || '').trim() && p === (profile.password || '')){
+            showProfile(profile);
+            loginMessage.textContent = '';
+            return;
+          }
+        }
+        loginMessage.innerHTML = '<span class="error">Invalid username or password.</span>';
+      }
+    });
+
+    // Create local profile
+    createBtn.addEventListener('click', ()=>{
+      const name = document.getElementById('fullName').value.trim();
+      const course = document.getElementById('course').value;
+      const file = document.getElementById('avatarFile').files[0];
+
+      if(!name){ createMessage.innerHTML = '<span class="error">Please enter your full name.</span>'; return; }
+
+      const username = name.toLowerCase().split(' ').join('.') + Math.floor(Math.random()*900+100);
+      const password = Math.random().toString(36).slice(-8);
+
+      const profile = { name, course, username, password, email: username + '@student.local', id: 'ID' + Math.floor(Math.random()*90000+10000), bio: '', photo: null };
+
+      if(file){
+        const reader = new FileReader();
+        reader.onload = function(ev){
+          profile.photo = ev.target.result;
+          localStorage.setItem('studentProfile', JSON.stringify(profile));
+          createMessage.innerHTML = '<span class="success">Profile created. Use username <strong>'+profile.username+'</strong> and password <strong>'+profile.password+'</strong> to sign in.</span>';
+        };
+        reader.readAsDataURL(file);
+      } else {
+        localStorage.setItem('studentProfile', JSON.stringify(profile));
+        createMessage.innerHTML = '<span class="success">Profile created. Use username <strong>'+profile.username+'</strong> and password <strong>'+profile.password+'</strong> to sign in.</span>';
+      }
+    });
+
+    // Edit profile (simple prompt-driven)
+    editBtn.addEventListener('click', ()=>{
+      const stored = localStorage.getItem('studentProfile');
+      if(!stored){ alert('No local profile to edit. Create one first.'); return; }
+      const profile = JSON.parse(stored);
+      const newName = prompt('Full name', profile.name);
+      const newBio = prompt('Short bio', profile.bio || '');
+      if(newName) profile.name = newName;
+      if(newBio != null) profile.bio = newBio;
+      localStorage.setItem('studentProfile', JSON.stringify(profile));
+      showProfile(profile);
+    });
+
+    // Logout
+    logoutBtn.addEventListener('click', ()=>{
+      hideProfile();
+      document.getElementById('username').value='';
+      document.getElementById('password').value='';
+    });
+
+    // On load: if a profile exists and user wants to auto-login (optional)
+    (function(){
+      const stored = localStorage.getItem('studentProfile');
+      if(stored) createMessage.innerHTML = '<span class="muted">You have a saved local profile. Use its credentials to sign in.</span>';
+    })();
+  </script>
+</body>
+</html>
